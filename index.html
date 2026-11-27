@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>BFM podcasts - InApp Batch</title>
+  
+  <!-- Font Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    /* RESET & BASE CRM IN-APP */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #ffffff;
+      color: #1a1a1a;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* HEADER STICKY AVEC BOUTON DE FERMETURE BATCH */
+    .header {
+      background-color: #00007d;
+      width: 100%;
+      padding: 14px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    .header-logo {
+      height: 26px;
+      width: auto;
+      display: block;
+    }
+
+    /* BOUTON FERMER IN-APP */
+    .close-btn {
+      width: 0px;
+      height: 0px;
+      border-radius: 50%;
+      background-color: none;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 0px;
+      font-weight: 600;
+      line-height: 1;
+      transition: background-color 0.2s ease;
+    }
+
+    /* CONTENEUR PRINCIPAL IN-VIEW */
+    .page-wrapper {
+      padding: 16px 20px 32px 20px;
+      max-width: 500px;
+      margin: 0 auto;
+      transition: transform 0.25s cubic-bezier(0.25, 1, 0.5, 1);
+      will-change: transform;
+    }
+
+    /* TITRES DE SECTION */
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 20px;
+      margin-bottom: 14px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #000000;
+      letter-spacing: -0.3px;
+    }
+
+    .section-title .square {
+      width: 12px;
+      height: 12px;
+      background-color: #00007d;
+      flex-shrink: 0;
+    }
+
+    /* CARTE EMISSION */
+    .show-card {
+      position: relative;
+      background-color: #1b2a4c;
+      border-radius: 8px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+
+    .show-card.main-card {
+      aspect-ratio: 1/1;
+    }
+
+    .show-card.secondary-card {
+      aspect-ratio: 16 / 9;
+    }
+
+    .show-card.third-card {
+      aspect-ratio: 16 / 9;
+    }
+
+    /* Contenu texte sur la carte */
+    .card-content {
+      padding: 16px;
+      color: #ffffff;
+      z-index: 3;
+      max-width: 70%;
+      position: relative;
+    }
+
+    .card-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 6px;
+    }
+
+    .secondary-card .card-title {
+      font-size: 24px;
+    }
+
+    .card-presenter {
+      font-size: 15px;
+      font-weight: 500;
+      color: #e0e0e0;
+      margin-bottom: 10px;
+    }
+
+    /* Badge Direct */
+    .badge-direct {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background-color: #dc0000;
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 10px;
+    }
+
+    .badge-direct::before {
+      content: '';
+      display: block;
+      width: 5px;
+      height: 5px;
+      background-color: #ffffff;
+      border-radius: 50%;
+    }
+
+    /* Image Présentateur */
+    .presenter-img {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      z-index: 1;
+    }
+
+    /* HORAIRES ET DESCRIPTION */
+    .schedule-time {
+      font-size: 15px;
+      font-weight: 700;
+      margin-top: 12px;
+      margin-bottom: 4px;
+      color: #000000;
+    }
+
+    .schedule-description {
+      font-size: 13.5px;
+      line-height: 1.4;
+      color: #555555;
+      margin-bottom: 14px;
+    }
+
+    /* GROUPE DE BOUTONS CTA CÔTE À CÔTE */
+    .cta-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    /* BOUTON REGARDER / CTA BATCH */
+    .btn-watch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #dc0000;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn-watch:active {
+      transform: scale(0.98);
+      background-color: #b80000;
+    }
+
+    .btn-watch .play-icon {
+      width: 0;
+      height: 0;
+      border-top: 5px solid transparent;
+      border-bottom: 5px solid transparent;
+      border-left: 9px solid #ffffff;
+      flex-shrink: 0;
+    }
+
+    /* BOUTON BLEU BFM RADIO */
+    .btn-radio {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: #00007d;
+      color: #ffffff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn-radio:active {
+      transform: scale(0.98);
+      background-color: #00005c;
+    }
+
+    .btn-radio .headset-icon {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    /* RESPONSIVE MOBILE SÈVÈRE (< 380px) */
+    @media (max-width: 380px) {
+      .page-wrapper {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+      .card-title {
+        font-size: 17px;
+      }
+      .secondary-card .card-title {
+        font-size: 15px;
+      }
+      .btn-watch,
+      .btn-radio {
+        padding: 9px 14px;
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER STICKY AVEC CLOSE BUTTON FOR BATCH -->
+  <header class="header">
+    <img class="header-logo" src="https://www.bfmtv.com/assets/v26/images/BFM.fae8c910a953dbde2c50a70e64c1fc59.svg" alt="BFM">
+    <button class="close-btn" id="closeBtn" aria-label="Fermer" onclick="closeInApp()">&#10005;</button>
+  </header>
+
+  <!-- CONTENEUR PRINCIPAL IN-APP -->
+  <main class="page-wrapper" id="contentWrapper">
+
+    <!-- PLAN DE TRAVAIL 1 -->
+    <section id="plan-1">
+      <h2 class="section-title">
+        <span class="square"></span>
+        Vos émissions préférées aussi disponibles en podcast
+      </h2>
+
+      <!-- Carte 1 -->
+      <div class="show-card main-card">
+        <div class="card-content">
+          <h3 class="card-title"></h3>
+          <p class="card-presenter"></p>
+        </div>
+        <img class="presenter-img" src="https://cdn-images.dzcdn.net/images/talk/99f4f56997f5b47d46d4e8b0e5c4e626/0x1900-000000-80-0-0.jpg" alt="Face à Face">
+      </div>
+
+      <div class="schedule-time">Un nouvel épisode du lundi au vendredi</div>
+      <p class="schedule-description">
+        Dans ce grand entretien, Apolline de Malherbe reçoit chaque jour la personnalité qui fait l’actualité. Politiques, femmes et hommes issus de la société civile, chaque matin un face-à-face vérité, sans concession et en direct.
+      </p>
+
+      <!-- CTA déclenchant le Deep Link App + événement Batch -->
+      <div class="cta-group">
+        <a href="https://www.bfmtv.com/replay-emissions/l-interview/" class="btn-watch" data-batch-cta="watch_live_gmb" onclick="handleCTAClick(event, 'bfmtv://podcast/face%20%C3%A0%20face?at_medium=Push_notifications&at_campaign=Slideshow_onboarding_podcast_bfm&src_variant=face_a_face&src_force=true')">
+          <span class="play-icon"></span>
+          Écouter
+        </a>
+      </div>
+
+      <!-- Carte 2 -->
+      <div class="show-card main-card">
+        <div class="card-content">
+          <h3 class="card-title"></h3>
+          <p class="card-presenter"></p>
+        </div>
+        <img class="presenter-img" src="https://cdn-images.dzcdn.net/images/talk/b94e3ed535c8076597414ba103bbb38c/0x1900-000000-80-0-0.jpg" alt="Affaire suivante">
+      </div>
+
+      <div class="schedule-time">Un nouvel épisode chaque dimanche</div>
+      <p class="schedule-description">
+        Dominique Rizet, en compagnie de Pauline Revenaz, revient sur de grandes affaires policières et judiciaires faisant l'actualité.
+      </p>
+
+      <div class="cta-group">
+        <a href="https://www.bfmtv.com/replay-emissions/affaire-suivante/podcast/" class="btn-watch" data-batch-cta="watch_live_gmb" onclick="handleCTAClick(event, 'bfmtv://podcast/affaire%20suivante?at_medium=Push_notifications&at_campaign=Slideshow_onboarding_podcast_bfm&src_variant=affaire_suivante&src_force=true')">
+          <span class="play-icon"></span>
+          Écouter
+        </a>
+      </div>
+
+      <!-- Carte 3 -->
+      <div class="show-card main-card">
+        <div class="card-content">
+          <h3 class="card-title"></h3>
+          <p class="card-presenter"></p>
+        </div>
+        <img class="presenter-img" src="https://image.noelshack.com/fichiers/2026/48/5/1795775877-principale-786-1.jpg" alt="Vous président">
+      </div>
+
+      <div class="schedule-time"></div>
+      <p class="schedule-description">
+        À l'approche de l'élection présidentielle,"Vous Président" met les principaux candidats face aux questions de la rédaction de BFMTV et de citoyens indécis. Animée par Apolline de Malherbe et Maxime Switek, l'émission confronte programmes et visions de la France lors d'échanges directs et sans détour.
+      </p>
+
+      <div class="cta-group">
+        <a href="https://www.bfmtv.com/replay-emissions/vous-president/" class="btn-watch" data-batch-cta="watch_live_gmb" onclick="handleCTAClick(event, 'bfmtv://podcast/vous%20pr%C3%A9sident/?at_medium=Push_notifications&at_campaign=Slideshow_onboarding_podcast_bfm&src_variant=vous_president&src_force=true')">
+          <span class="play-icon"></span>
+          Écouter
+        </a>
+      </div>
+
+      <h2 class="section-title">
+        <span class="square"></span>
+        Nos podcasts les plus écoutés
+      </h2>
+
+      <!-- Carte 4 -->
+      <div class="show-card main-card">
+        <div class="card-content">
+          <h3 class="card-title"></h3>
+          <p class="card-presenter"></p>
+        </div>
+        <img class="presenter-img" src="https://image.simplecastcdn.com/images/71b77c01-6b8a-454a-b660-4fc4569e8783/9e637c23-2986-4ebe-bd80-2f0ae68008a3/3000x3000/2608podcasttitrelaunevdef.jpg?aid=rss_feed">
+      </div>
+
+      <div class="schedule-time">Un nouvel épisode du lundi au vendredi</div>
+      <p class="schedule-description">
+        Découvrez ce qui se cache derrière les gros titres. Zacharie Legros vous raconte une histoire, un récit de vie, avec aussi le témoignage intime de celles et ceux qui font l'actualité.
+      </p>
+
+      <div class="cta-group">
+        <a href="https://www.bfmtv.com/podcasts/le-titre-a-la-une/" class="btn-watch" data-batch-cta="watch_live_gmb" onclick="handleCTAClick(event, 'bfmtv://podcast/Le%20titre%20%C3%A0%20la%20une?at_medium=Push_notifications&at_campaign=Slideshow_onboarding_podcast_bfm&src_variant=titre_a_la_une&src_force=true')">
+          <span class="play-icon"></span>
+          Écouter
+        </a>
+      </div>
+
+      <!-- Carte 5 -->
+      <div class="show-card main-card">
+        <div class="card-content">
+          <h3 class="card-title"></h3>
+          <p class="card-presenter"></p>
+        </div>
+        <img class="presenter-img" src="https://io-fsly-bfmtv.cdn.nextradiotv.com/7xm72hO0OAu4LmE3IROcKYUVTtQ=/0x0:1920x1920/1920x0/podcast/podcasts/principale-778_2.jpg">
+      </div>
+
+      <div class="schedule-time"></div>
+      <p class="schedule-description">
+        Derrière les murs des prisons, dans les coulisses des concours de beauté, au cœur de la crise à Mayotte: écoutez les séries documentaires audio de BFM.
+      </p>
+
+      <div class="cta-group">
+        <a href="https://www.bfmtv.com/podcasts/les-series-de-bfm/" class="btn-watch" data-batch-cta="watch_live_gmb" onclick="handleCTAClick(event, 'bfmtv://podcast/les%20s%C3%A9ries%20de%20bfm?at_medium=Push_notifications&at_campaign=Slideshow_onboarding_podcast_bfm&src_variant=series_doc&src_force=true')">
+          <span class="play-icon"></span>
+          Écouter
+        </a>
+      </div>
+    </section>
+
+    <!-- Tous nos podcasts -->
+    <section id="plan-all-podcasts">
+      <h2 class="section-title">
+        <span class="square"></span>
+        Tous nos podcasts
+      </h2>
+      <div class="show-card main-card">
+        <div class="card-content">
+          <h3 class="card-title"></h3>
+          <p class="card-presenter"></p>
+        </div>
+        <img class="presenter-img" src="https://image.noelshack.com/fichiers/2026/39/3/1790152373-design-sans-titre-73.png" alt="BFM Podcast">
+      </div>
+
+      <div class="schedule-time"></div>
+      <p class="schedule-description">
+        Les podcasts de BFM c'est de l'actualité mais c'est aussi du décryptage sur des sujets économiques, politiques ou de société. On vous propose aussi des récits des plus grandes affaires criminelles...
+      </p>
+
+      <!-- CTA Podcasts + CTA BFM Radio côte à côte -->
+      <div class="cta-group">
+        <a href="https://www.bfmtv.com/podcasts/" class="btn-watch" data-batch-cta="watch_live_gmb" onclick="handleCTAClick(event, 'bfmtv://podcast?at_medium=Push_notifications&at_campaign=Slideshow_onboarding_podcast_bfm&src_variant=tous_nos_podcasts&src_force=true')">
+          <span class="play-icon"></span>
+          Accéder aux podcasts
+        </a>
+
+     
+      </div>
+    </section>
+
+  </main>
+
+  <!-- HANDLERS SPÉCIFIQUES POUR BATCH & IN-APP WEBVIEWS -->
+  <script>
+  
+    const radioHeadsetIcon = document.getElementById('radioHeadsetIcon');
+    if (radioHeadsetIcon && BFM_RADIO_ICON_URL) {
+      radioHeadsetIcon.src = BFM_RADIO_ICON_URL;
+    }
+
+    // Fonction universelle de fermeture de la Webview InView / Batch
+    function closeInApp() {
+      // 1. SDK Batch Web UI (si présent)
+      if (window.batchSDK && typeof window.batchSDK.ui.close === 'function') {
+        window.batchSDK.ui.close();
+        return;
+      }
+      // 2. Schema d'URL universel de fermeture In-App
+      if (window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.batch) {
+        window.webkit.messageHandlers.batch.postMessage({ action: 'close' });
+      }
+      // 3. Fallbacks postMessage et scheme custom
+      window.parent.postMessage('batch:close', '*');
+      window.location.href = 'batch:close';
+    }
+
+    // Gestion du clic sur le bouton d'action (Deep Link + Fermeture)
+    function handleCTAClick(event, targetUrl) {
+      event.preventDefault();
+
+      // Redirection vers le Deep Link de l'application
+      window.location.href = targetUrl;
+
+      // Fermeture différée du message in-app
+      setTimeout(function() {
+        closeInApp();
+      }, 300);
+    }
+
+    // EFFET DE PULL-TO-DISMISS (Glissement vers le bas pour fermer)
+    const wrapper = document.getElementById('contentWrapper');
+    let startY = 0;
+    let currentY = 0;
+    let isPulling = false;
+
+    window.addEventListener('touchstart', (e) => {
+      if (window.scrollY === 0) {
+        startY = e.touches[0].clientY;
+        isPulling = true;
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchmove', (e) => {
+      if (!isPulling) return;
+      currentY = e.touches[0].clientY;
+      const diffY = currentY - startY;
+
+      if (diffY > 0 && window.scrollY === 0) {
+        const translateY = Math.pow(diffY, 0.75);
+        wrapper.style.transform = `translateY(${translateY}px)`;
+        
+        // Si le tirage dépasse 150px, on ferme le message
+        if (diffY > 150) {
+          isPulling = false;
+          closeInApp();
+        }
+      }
+    }, { passive: true });
+
+    window.addEventListener('touchend', () => {
+      if (isPulling) {
+        isPulling = false;
+        wrapper.style.transform = 'translateY(0px)';
+      }
+    });
+  </script>
+
+</body>
+</html>
